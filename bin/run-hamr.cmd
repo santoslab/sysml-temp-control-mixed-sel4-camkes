@@ -54,7 +54,7 @@ if (sysml_aadl_libraries.isEmpty) {
   if ((home.up.up.up.up / "sysmlv2-models").exists) {
     sysml_aadl_libraries = ISZ(home.up.up.up.up / "sysmlv2-models" / "sysml-aadl-libraries")
   } else {
-    exit("Please specify the location of the directory that contains aadl.library and aadl.propertysets")
+    exit("Please specify the location of the directory that contains aadl.library and hamr.aadl.library")
   }
 }
 

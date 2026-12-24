@@ -31,10 +31,10 @@ package TempControlMixedSeL4CAmKES {
   part def TempControlProcess :> Process {
     part tct : TempControl;
 
-    in port currentTemp : DataPort { :>> type : Temperature; }
+    in port currentTemp : DataPort { in :>> type : Temperature; }
     in port tempChanged : EventPort;
-    in port fanAck : EventDataPort { :>> type : FanAck; }
-    out port fanCmd : EventDataPort { :>> type : FanCmd; }
+    in port fanAck : EventDataPort { in :>> type : Data_FanAck; }
+    out port fanCmd : EventDataPort { out :>> type : Data_FanCmd; }
 
     connection ctTCPtoTC : PortConnection connect currentTemp to tct.currentTemp;
     connection tcTCPtoTC : PortConnection connect tempChanged to tct.tempChanged;
@@ -47,7 +47,7 @@ package TempControlMixedSeL4CAmKES {
   part def TempSensorProcess :> Process {
     part tst : TempSensor;
 
-    out port currentTemp : DataPort { :>> type : Temperature; }
+    out port currentTemp : DataPort { out :>> type : Temperature; }
     out port tempChanged : EventPort;
 
     connection ctTStoTSP : PortConnection connect tst.currentTemp to currentTemp;
@@ -59,8 +59,8 @@ package TempControlMixedSeL4CAmKES {
   part def FanProcess :> Process {
     part ft : Fan;
 
-    in port fanCmd : EventDataPort { in :>> type : FanCmd; }
-    out port fanAck : EventDataPort { out :>> type : FanAck; }
+    in port fanCmd : EventDataPort { in :>> type : Data_FanCmd; }
+    out port fanAck : EventDataPort { out :>> type : Data_FanAck; }
 
     connection fcFtoFP : PortConnection connect fanCmd to ft.fanCmd;
     connection faFPtoF : PortConnection connect ft.fanAck to fanAck;
@@ -69,7 +69,7 @@ package TempControlMixedSeL4CAmKES {
   }
 
   part def TempSensor :> Thread {
-    out port currentTemp : DataPort { :>> type : Temperature; }
+    out port currentTemp : DataPort { out :>> type : Temperature; }
 
     out port tempChanged : EventPort;
     
@@ -89,11 +89,11 @@ package TempControlMixedSeL4CAmKES {
   }
 
   part def TempControl :> Thread {
-    in port currentTemp : DataPort { :>> type : Temperature; }
+    in port currentTemp : DataPort { in :>> type : Temperature; }
     in port tempChanged : EventPort;
-    in port fanAck : EventDataPort { :>> type : FanAck; }
-    in port setPoint : EventDataPort { :>> type : SetPoint; }
-    out port fanCmd : EventDataPort { :>> type : FanCmd; }
+    in port fanAck : EventDataPort { in :>> type : Data_FanAck; }
+    in port setPoint : EventDataPort { in :>> type : SetPoint; }
+    out port fanCmd : EventDataPort { out :>> type : Data_FanCmd; }
 
     attribute :>> Dispatch_Protocol = Supported_Dispatch_Protocols::Sporadic;
     attribute :>> Period = 1000 [ms];
@@ -106,7 +106,7 @@ package TempControlMixedSeL4CAmKES {
         currentSetPoint: SetPoint;
         currentFanState: FanCmd;
         latestTemp: Temperature;
-        fanError: Base_Types::Boolean;
+        fanError: HAMR_Base_Types::Boolean;
 
       integration
         assume currentTempRange:
@@ -228,15 +228,15 @@ package TempControlMixedSeL4CAmKES {
   }
 
   part def Fan :> Thread {
-    in port fanCmd : EventDataPort { in :>> type : FanCmd; }
-    out port fanAck : EventDataPort { out :>> type : FanAck; }
+    in port fanCmd : EventDataPort { in :>> type : Data_FanCmd; }
+    out port fanAck : EventDataPort { out :>> type : Data_FanAck; }
 
     attribute :>> Dispatch_Protocol = Supported_Dispatch_Protocols::Sporadic;
   }
 
   part def Temperature :> Data {
 
-    part degrees : Base_Types::Float_32;
+    part degrees : HAMR_Base_Types::Float_32;
     attribute unit : TempUnit;
 
     language "GUMBO" /*{
@@ -269,9 +269,11 @@ package TempControlMixedSeL4CAmKES {
     enum On;
     enum Off;
   }
+  part def Data_FanCmd :> AADL::Data { :> value : FanCmd; }
     
   enum def FanAck {
     Ok;
     Error;
   }
+  part def Data_FanAck :> AADL::Data { :> value : FanAck; }
 }
